@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> AshnaCalc </title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            background-size: 300% 300%;
+            animation: backgroundMove 8s infinite alternate;
+        }
+
+        @keyframes backgroundMove {
+            0% { background-position: left; }
+            100% { background-position: right; }
+        }
+
+        .calculator {
+            width: 350px;
+            padding: 25px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .title {
+            text-align: center;
+            color: white;
+            font-size: 25px;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #eee;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .display {
+            width: 100%;
+            height: 80px;
+            border: none;
+            outline: none;
+            border-radius: 18px;
+            padding: 15px;
+            font-size: 30px;
+            text-align: right;
+            color: #333;
+            background: rgba(255,255,255,0.9);
+            margin-bottom: 20px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            height: 60px;
+            border: none;
+            border-radius: 18px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            background: rgba(255,255,255,0.85);
+            color: #333;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.15);
+        }
+
+        button:hover {
+            transform: translateY(-4px);
+            background: white;
+        }
+
+        button:active {
+            transform: scale(0.92);
+        }
+
+        .operator {
+            background: #ffd166;
+            color: #222;
+        }
+
+        .clear {
+            background: #ff6b81;
+            color: white;
+        }
+
+        .delete {
+            background: #ff9f43;
+            color: white;
+        }
+
+        .equal {
+            background: #06d6a0;
+            color: white;
+            grid-row: span 2;
+            height: 132px;
+        }
+
+        .zero {
+            grid-column: span 2;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <div class="title">✨ Ashna Calculator</div>
+    <div class="subtitle">Smart • Simple • Stylish</div>
+
+    <input type="text" id="display" class="display" value="0" readonly>
+
+    <div class="buttons">
+
+        <button class="clear" onclick="clearDisplay()">AC</button>
+        <button class="delete" onclick="deleteLast()">⌫</button>
+        <button class="operator" onclick="addOperator('%')">%</button>
+        <button class="operator" onclick="addOperator('/')">÷</button>
+
+        <button onclick="addNumber('7')">7</button>
+        <button onclick="addNumber('8')">8</button>
+        <button onclick="addNumber('9')">9</button>
+        <button class="operator" onclick="addOperator('*')">×</button>
+
+        <button onclick="addNumber('4')">4</button>
+        <button onclick="addNumber('5')">5</button>
+        <button onclick="addNumber('6')">6</button>
+        <button class="operator" onclick="addOperator('-')">−</button>
+
+        <button onclick="addNumber('1')">1</button>
+        <button onclick="addNumber('2')">2</button>
+        <button onclick="addNumber('3')">3</button>
+
+        <button class="operator" onclick="addOperator('+')">+</button>
+
+        <button class="zero" onclick="addNumber('0')">0</button>
+        <button onclick="addNumber('.')">.</button>
+
+        <button class="equal" onclick="calculate()">=</button>
+
+    </div>
+
+    <div class="footer">
+        💜 Made with HTML • CSS • JavaScript
+    </div>
+
+</div>
+
+
+<script>
+
+    let display = document.getElementById("display");
+    let currentInput = "";
+
+    // Add numbers
+    function addNumber(number) {
+
+        if (currentInput === "0") {
+            currentInput = "";
+        }
+
+        currentInput += number;
+        display.value = currentInput;
+    }
+
+    // Add operators
+    function addOperator(operator) {
+
+        if (currentInput === "") return;
+
+        let lastCharacter = currentInput.slice(-1);
+
+        // Prevent multiple operators
+        if ("+-*/%".includes(lastCharacter)) {
+            currentInput = currentInput.slice(0, -1);
+        }
+
+        currentInput += operator;
+        display.value = currentInput;
+    }
+
+    // Clear everything
+    function clearDisplay() {
+        currentInput = "";
+        display.value = "0";
+    }
+
+    // Delete last character
+    function deleteLast() {
+        currentInput = currentInput.slice(0, -1);
+
+        if (currentInput === "") {
+            display.value = "0";
+        } else {
+            display.value = currentInput;
+        }
+    }
+
+    // Calculate result
+    function calculate() {
+
+        if (currentInput === "") return;
+
+        try {
+
+            // Check for invalid characters
+            if (!/^[0-9+\-*/%.]+$/.test(currentInput)) {
+                throw new Error();
+            }
+
+            let result = Function(
+                '"use strict"; return (' + currentInput + ')'
+            )();
+
+            if (!isFinite(result)) {
+                display.value = "Error";
+                currentInput = "";
+                return;
+            }
+
+            result = Math.round(result * 100000000) / 100000000;
+
+            display.value = result;
+            currentInput = result.toString();
+
+        } catch {
+            display.value = "Error";
+            currentInput = "";
+        }
+    }
+
+
+    // Keyboard support
+    document.addEventListener("keydown", function(event) {
+
+        let key = event.key;
+
+        // Numbers
+        if (!isNaN(key) || key === ".") {
+            addNumber(key);
+        }
+
+        // Operators
+        else if ("+-*/%".includes(key)) {
+            addOperator(key);
+        }
+
+        // Enter = Calculate
+        else if (key === "Enter" || key === "=") {
+            calculate();
+        }
+
+        // Backspace = Delete
+        else if (key === "Backspace") {
+            deleteLast();
+        }
+
+        // Escape = Clear
+        else if (key === "Escape") {
+            clearDisplay();
+        }
+    });
+
+</script>
+
+</body>
+</html>
